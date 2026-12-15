@@ -239,6 +239,44 @@ body.lightbg #bPlay { color:#fff; }
 #vol { display:none; }
 #coverWrap { filter:none; }
 .card { box-shadow:none; }
+
+/* ===== v5: Apple Music style controls, glass chips, popups keep the page ===== */
+#panel { max-width:none; width:var(--colw, 100%); }
+#prog { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:2px 0; font-size:11.5px; font-weight:600; }
+#bar { grid-column:1 / -1; grid-row:1; height:20px; }
+#track { height:6px; border-radius:3px; background:rgba(255,255,255,.28); transition:height .15s; }
+body.lightbg #track { background:rgba(0,0,0,.18); }
+#bar:hover #track { height:9px; }
+#tCur { grid-row:2; grid-column:1; opacity:.6; min-width:0; } #tRem { grid-row:2; grid-column:2; text-align:right; opacity:.6; min-width:0; }
+#ctrls { justify-content:center; gap:clamp(26px, 9vw, 52px); margin:14px 0 8px; }
+#bShuf, #bRep { display:none; }
+#panel .ib { width:auto; height:auto; padding:6px; background:transparent !important; color:var(--fg); }
+#panel .ib svg { width:34px; height:34px; }
+#bPlay { width:auto; height:auto; color:var(--fg); } #bPlay svg { width:52px; height:52px; }
+body.lightbg #bPlay { color:var(--fg); }
+#bPlay:active, #bPrev:active, #bNext:active { transform:scale(.88); opacity:.7; }
+#volRow { display:flex; align-items:center; gap:10px; margin-top:14px; opacity:.75; }
+#volRow .vi { width:18px; height:18px; flex:none; }
+#vol { display:block; flex:1; width:auto; accent-color:var(--fg); height:4px; }
+@media (hover:none) { #volRow { display:none; } }
+body:not(.nogl) #top .ib, body:not(.nogl) #beatChip { background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none; }
+#top .ib.on, #bPron.on { box-shadow:inset 0 0 0 2px var(--fg); }
+#top .ib { width:44px; height:44px; border-radius:50%; } #top .ib.txt { width:auto; padding:0 16px; border-radius:22px; } #beatChip { height:44px; border-radius:22px; padding:0 18px; }
+@media (min-width:860px) and (min-height:520px) {
+  #stage { --colw:min(34vw, 46vh); grid-template-columns:var(--colw) minmax(0,1fr); }
+  body.yt #stage { --colw:min(42vw, 70vh); grid-template-columns:var(--colw) minmax(0,1fr); }
+  #coverWrap { width:var(--colw); max-width:none; max-height:none; }
+  #meta { width:var(--colw); }
+  #ytBox { width:var(--colw); max-width:none; }
+  #panel { width:var(--colw); max-width:none; min-width:0; }
+}
+@media (max-width:859px), (max-height:519px) { #panel { width:100%; max-width:560px; } }
+/* popups: page stays visible behind, softened */
+body.ovopen #app { opacity:1; filter:blur(14px) saturate(1.1); pointer-events:none; }
+#app { transition:filter .3s; }
+.overlay { background:transparent; }
+.card { -webkit-backdrop-filter:blur(22px) saturate(1.5); backdrop-filter:blur(22px) saturate(1.5); background:rgba(24,24,36,.22); }
+body.nogl .card { background:rgba(28,28,40,.72); }
 </style>
 </head>
 <body>
@@ -261,16 +299,16 @@ body.lightbg #bPlay { color:#fff; }
       <div id="coverWrap"><div id="cover" data-squircle="12%"><img id="coverImg" alt=""></div></div>
       <div id="meta"><h1 id="title">Title</h1><p id="artist">artist</p></div>
     </div>
-    <div id="panel" class="glass">
+    <div id="panel">
+      <div id="prog"><div id="bar"><div id="track"><div id="fill"></div></div></div><span id="tCur">0:00</span><span id="tRem">-0:00</span></div>
       <div id="ctrls">
         <button class="ib" id="bShuf" title="Shuffle"><svg class="s" viewBox="0 0 24 24"><path d="M4 7h3.5c5 0 4.5 10 9.5 10H20M4 17h3.5c1.6 0 2.7-.8 3.6-2M13 9.2c.9-1.4 2.2-2.2 4-2.2H20M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/></svg></button>
-        <button class="ib" id="bPrev" title="Previous"><svg class="f" viewBox="0 0 24 24" style="transform:scaleX(-1)"><path d="M5 6.2v11.6a.9.9 0 0 0 1.4.75l8.4-5.8a.9.9 0 0 0 0-1.5L6.4 5.45A.9.9 0 0 0 5 6.2z"/><rect x="16.5" y="5" width="2.6" height="14" rx="1.1"/></svg></button>
+        <button class="ib" id="bPrev" title="Previous"><svg class="f" viewBox="0 0 24 24" style="transform:scaleX(-1)"><path d="M3 5.6v12.8a.9.9 0 0 0 1.4.75l9-6.4a.9.9 0 0 0 0-1.5l-9-6.4A.9.9 0 0 0 3 5.6z"/><path d="M12.5 5.6v12.8a.9.9 0 0 0 1.4.75l7.2-6.4a.9.9 0 0 0 0-1.5l-7.2-6.4a.9.9 0 0 0-1.4.75z" transform="translate(-.5 0)"/></svg></button>
         <button class="ib" id="bPlay" title="Play / pause"><svg class="f" viewBox="0 0 24 24" id="icoPlay"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
-        <button class="ib" id="bNext" title="Next"><svg class="f" viewBox="0 0 24 24"><path d="M5 6.2v11.6a.9.9 0 0 0 1.4.75l8.4-5.8a.9.9 0 0 0 0-1.5L6.4 5.45A.9.9 0 0 0 5 6.2z"/><rect x="16.5" y="5" width="2.6" height="14" rx="1.1"/></svg></button>
+        <button class="ib" id="bNext" title="Next"><svg class="f" viewBox="0 0 24 24"><path d="M3 5.6v12.8a.9.9 0 0 0 1.4.75l9-6.4a.9.9 0 0 0 0-1.5l-9-6.4A.9.9 0 0 0 3 5.6z"/><path d="M12.5 5.6v12.8a.9.9 0 0 0 1.4.75l7.2-6.4a.9.9 0 0 0 0-1.5l-7.2-6.4a.9.9 0 0 0-1.4.75z" transform="translate(-.5 0)"/></svg></button>
         <button class="ib" id="bRep" title="Repeat"><svg class="s" viewBox="0 0 24 24"><path d="M5 11V9.5A2.5 2.5 0 0 1 7.5 7H19M16.5 4.5L19 7l-2.5 2.5M19 13v1.5a2.5 2.5 0 0 1-2.5 2.5H5M7.5 14.5L5 17l2.5 2.5"/></svg></button>
       </div>
-      <div id="prog"><span id="tCur">0:00</span><div id="bar"><div id="track"><div id="fill"></div></div></div><span id="tRem">-0:00</span></div>
-      <input id="vol" type="range" min="0" max="1" step="0.01" value="1">
+      <div id="volRow"><svg viewBox="0 0 24 24" class="vi"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/></svg><input id="vol" type="range" min="0" max="1" step="0.01" value="1"><svg viewBox="0 0 24 24" class="vi"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15 8.5a5 5 0 0 1 0 7M17.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
     </div>
     <div id="lyricsWrap"><div id="lyrics"></div><div id="lyStatus"></div></div>
   </div>
@@ -843,7 +881,7 @@ precision highp float;
 precision mediump float;
 #endif
 uniform sampler2D uScene; uniform vec2 uRes; uniform vec2 uCss; uniform float uScale, uTime, uDim, uBeat; uniform int uN;
-uniform vec4 uRect[3]; uniform vec4 uA[3]; uniform vec4 uB[3]; uniform vec3 uTint[3];
+uniform vec4 uRect[8]; uniform vec4 uA[8]; uniform vec4 uB[8]; uniform vec3 uTint[8];
 float sdBox(vec2 p, vec2 hb, float r, float n){
   vec2 q=abs(p)-(hb-r); vec2 qc=max(q,1e-4);
   float l=pow(pow(qc.x,n)+pow(qc.y,n),1.0/n);
@@ -861,7 +899,7 @@ vec3 blurAt(vec2 s,float fr){
 void main(){
   vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uScale;
   vec3 col=sceneAt(p)*(1.0-uDim);
-  for(int i=0;i<3;i++){
+  for(int i=0;i<8;i++){
     if(i>=uN) break;
     vec2 c=uRect[i].xy; vec2 hb=uRect[i].zw; vec2 lp=p-c;
     float rad=uA[i].x; float n=uA[i].y; float bevel=uA[i].z; float bw=max(uA[i].w,1.0);
@@ -878,7 +916,7 @@ void main(){
     vec2 nrm=g/max(length(g),1e-4);
     float bend=pow(1.0-t,2.4);
     vec2 off=nrm*bend*bevel;
-    float fr=uB[i].y; float ab=0.32;
+    float fr=uB[i].y; float ab=0.55;
     vec3 lens;
     lens.r=blurAt(c+lp+off*(1.0+ab*0.9),fr).r;
     lens.g=blurAt(c+lp+off,fr).g;
@@ -938,13 +976,12 @@ function glassList() {
   const out = [], light = document.body.classList.contains('lightbg');
   const add = (el, o) => { const r = el.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return; const hw = r.width / 2, hh = r.height / 2;
     out.push({ rect: [r.left + hw, r.top + hh, hw, hh], a: [Math.min(o.rad, hw, hh), o.n, o.bevel, o.bw], b: [o.tintA, o.frost, o.shadow, 0], tint: o.tint }); };
-  if (!document.querySelector('.overlay.open')) {
-    const cw = $('#coverWrap'); if (cw && cw.offsetParent) { const r = cw.getBoundingClientRect(); const m = Math.min(r.width, r.height); add(cw, { rad: m * 0.2, n: 3.6, bevel: Math.min(36, m * .2), bw: Math.min(36, m * .22), tintA: 0.07, frost: 0.0, shadow: 0.08, tint: [1, 1, 1] }); }
-  }
-  ['#sheet', '#searchSheet'].forEach(id => { const ov = $(id); if (ov.classList.contains('open')) add(ov.querySelector('.card'), { rad: 26, n: 3.2, bevel: 24, bw: 20, tintA: 0.42, frost: 6, shadow: 0.12, tint: [0.05, 0.05, 0.09] }); });
-  return out.slice(0, 3);
+  const cw = $('#coverWrap'); if (cw && cw.offsetParent) { const r = cw.getBoundingClientRect(); const m = Math.min(r.width, r.height); add(cw, { rad: m * 0.2, n: 3.6, bevel: Math.min(44, m * .26), bw: Math.min(40, m * .26), tintA: 0.05, frost: 0.0, shadow: 0.06, tint: [1, 1, 1] }); }
+  ['#beatChip', '#bPron', '#bSearch', '#bSettings'].forEach(id => { const el = $(id); if (el && el.offsetParent) { const r = el.getBoundingClientRect(); add(el, { rad: r.height / 2, n: 2.2, bevel: 13, bw: Math.min(14, r.height * .4), tintA: 0.08, frost: 1.5, shadow: 0.0, tint: light ? [0, 0, 0] : [1, 1, 1] }); } });
+  ['#sheet', '#searchSheet'].forEach(id => { const ov = $(id); if (ov.classList.contains('open')) add(ov.querySelector('.card'), { rad: 28, n: 3.2, bevel: 28, bw: 24, tintA: 0.30, frost: 6, shadow: 0.10, tint: [0.05, 0.05, 0.09] }); });
+  return out.slice(0, 8);
 }
-const GR_ = { rect: new Float32Array(12), a: new Float32Array(12), b: new Float32Array(12), t: new Float32Array(9) };
+const GR_ = { rect: new Float32Array(32), a: new Float32Array(32), b: new Float32Array(32), t: new Float32Array(24) };
 function drawBG(glass, dim, now) {
   const gl = BG.gl, cv = $('#bg'), A = BG.A, B = BG.B, W = window.innerWidth, H = window.innerHeight;
   gl.bindFramebuffer(gl.FRAMEBUFFER, BG.fbo); gl.viewport(0, 0, BG.fw, BG.fh); gl.useProgram(BG.pa);
@@ -1327,7 +1364,7 @@ function frame(now) {
   for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) pal[i][j] += (palT[i][j] - pal[i][j]) * k;
   flow += dt * (0.8 + Beat.env * 1.5 + Beat.bass * 0.8);
 
-  { const anyOpen = !!document.querySelector('.overlay.open'); document.body.classList.toggle('ovopen', anyOpen); dim += ((anyOpen ? 0.3 : 0) - dim) * (1 - Math.exp(-dt * 9)); }
+  { const anyOpen = !!document.querySelector('.overlay.open'); document.body.classList.toggle('ovopen', anyOpen); dim += ((anyOpen ? 0.08 : 0) - dim) * (1 - Math.exp(-dt * 9)); }
   if (BG.ok) drawBG(glassList(), dim, now);
   else document.body.style.background = 'linear-gradient(135deg,' + pal.map(c => 'rgb(' + c.map(v => Math.round(v * 255)).join(',') + ')').join(',') + ')';
 

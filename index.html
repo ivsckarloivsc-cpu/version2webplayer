@@ -277,6 +277,24 @@ body.ovopen #app { opacity:1; filter:blur(14px) saturate(1.1); pointer-events:no
 .overlay { background:transparent; }
 .card { -webkit-backdrop-filter:blur(22px) saturate(1.5); backdrop-filter:blur(22px) saturate(1.5); background:rgba(24,24,36,.22); }
 body.nogl .card { background:rgba(28,28,40,.72); }
+
+/* ===== v6: quieter, more expensive typography ===== */
+#title { font-size:19px; font-weight:600; letter-spacing:-.01em; }
+#artist { font-size:14.5px; font-weight:400; opacity:.62; }
+.line { font-weight:560; font-size:clamp(23px, 6vw, 32px); line-height:1.2; letter-spacing:-.018em; margin:0 0 .75em; opacity:.34; }
+.line.active { opacity:1; }
+.r { font-size:.4em; font-weight:420; opacity:.55; letter-spacing:.01em; margin-top:.15em; }
+.line.active .r { opacity:calc(.3 + var(--p,0) * .4); }
+.line .inner { gap:.1em .26em; }
+#lyricsWrap { -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 14%, #000 80%, transparent 100%); mask-image:linear-gradient(to bottom, transparent 0, #000 14%, #000 80%, transparent 100%); }
+#beatChip { font-size:12px; font-weight:500; height:38px; padding:0 14px; }
+#top .ib { width:38px; height:38px; } #top .ib.txt { font-weight:600; font-size:13px; } #top { gap:8px; }
+#tCur, #tRem { font-weight:500; font-size:11px; }
+@media (min-width:860px) and (min-height:520px) {
+  #title { font-size:24px; } #artist { font-size:16px; }
+  .line { font-size:clamp(26px, 3.1vw, 46px); margin-bottom:.8em; }
+}
+.card h2 { font-weight:600; letter-spacing:-.015em; } .btn, .seg button { font-weight:600; } .card h3 { font-weight:600; }
 </style>
 </head>
 <body>
@@ -334,11 +352,6 @@ body.nogl .card { background:rgba(28,28,40,.72); }
     <button data-mode="mic">Microphone</button><button data-mode="synth" id="segSynth" style="display:none">Demo synth</button><button data-mode="calm">Calm</button>
   </div>
   <p class="note" id="beatNote"></p>
-  <section id="secScreen" hidden>
-    <h3>Live colours from your screen</h3>
-    <button class="btn ghost" id="bScreen">Live colours from my screen (colorsync.py)</button>
-    <p class="note" id="scrNote">Desktop only. Run the small helper script <b>colorsync.py</b> on your computer; it takes a 16×16 screenshot once a second and this page matches the colours to it.</p>
-  </section>
   <h3>Lyrics</h3>
   <label><input type="checkbox" id="chkPron" checked> Show pronunciation</label>
   <div class="row" style="margin-top:12px"><span>Timing</span><input type="range" id="offs" min="-1500" max="1500" step="50" value="0"><span id="offsV" style="width:64px;text-align:right">0 ms</span></div>
@@ -1353,25 +1366,7 @@ function setBeatUI() {
 }
 
 
-/* live colours from the colorsync.py helper (a tiny 16x16 screenshot, once a second) ---- */
-const Screen = {
-  on: false, timer: 0, fails: 0, url: 'http://127.0.0.1:8765/colors',
-  async poll() {
-    try {
-      const r = await fetch(this.url, { cache: 'no-store' }); const j = await r.json();
-      const px = new Uint8ClampedArray(j.pixels.length / 3 * 4);
-      for (let i = 0, o = 0; i < j.pixels.length; i += 3, o += 4) { px[o] = j.pixels[i]; px[o + 1] = j.pixels[i + 1]; px[o + 2] = j.pixels[i + 2]; px[o + 3] = 255; }
-      const pc = paletteFromPixels(px); if (pc) palT = finishPalette(pc);
-      this.fails = 0; $('#scrNote').textContent = 'Live: following your screen (' + j.w + '×' + j.h + ' → 16×16).';
-    } catch (e) {
-      if (++this.fails === 3) $('#scrNote').textContent = 'Can’t reach the helper. Is colorsync.py running on this computer? (Safari blocks this; use Chrome, Edge or Firefox.)';
-    }
-  },
-  start() { this.on = true; this.fails = 0; document.body.classList.add('scr'); $('#bScreen').textContent = 'Stop live colours'; $('#scrNote').textContent = 'Connecting to colorsync.py…'; this.poll(); this.timer = setInterval(() => this.poll(), 1000); },
-  stop() { clearInterval(this.timer); this.on = false; document.body.classList.remove('scr'); $('#bScreen').textContent = 'Live colours from my screen (colorsync.py)'; $('#scrNote').textContent = 'Stopped. Cover-art colours are used again.'; }
-};
-if (!/iPhone|iPad|Android/i.test(navigator.userAgent)) $('#secScreen').hidden = false;
-$('#bScreen').onclick = () => Screen.on ? Screen.stop() : Screen.start();
+const Screen = { on: false };
 
 /* =====================================================================
    7. MAIN LOOP
@@ -1511,11 +1506,11 @@ Beat.mode = 'calm'; setBeatUI();
 sizeBG(); window.addEventListener('resize', () => { sizeBG(); S.scroll = S.scrollT || 0; S.scrollV = 0; S.idx = -2; });
 try { if (navigator.wakeLock) document.addEventListener('visibilitychange', () => {}); } catch (e) {}
 window.addEventListener('pointerdown', function once() { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {} window.removeEventListener('pointerdown', once); });
-openOv('#sheet');
+if (/^https?:$/.test(location.protocol)) $('#bYT').click(); else openOv('#sheet');
 let lastBeatT = performance.now();
 setInterval(() => { const n = performance.now(), d = Math.min(0.05, (n - lastBeatT) / 1000); lastBeatT = n; const pl = S.player; Beat.update(d, !!(pl && pl.playing)); }, 20);
 requestAnimationFrame(frame);
-window.SL = { Screen, romanHangul, romanKana, romanCyr, romanGreek, tokenize, Beat, S, paletteFromPixels, get pal() { return pal; } };
+window.SL = { romanHangul, romanKana, romanCyr, romanGreek, tokenize, Beat, S, paletteFromPixels, get pal() { return pal; } };
 })();
 </script>
 </body>

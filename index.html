@@ -148,6 +148,75 @@ body.nogl .overlay { background:rgba(8,8,14,.45); -webkit-backdrop-filter:blur(8
 .res .th.wide { width:80px; height:45px; }
 #resHead { margin:14px 4px 4px; font-size:13px; font-weight:700; opacity:.65; letter-spacing:.02em; }
 #resHead:empty { display:none; }
+
+/* ===== v3: Allo + Glisse-style glass + new layout ===== */
+@font-face { font-family:"Allo"; src:url("AlloVariableFriendly.woff2") format("woff2"); font-weight:100 900; font-style:normal; font-display:swap; }
+html, body { font-family:"Allo", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Noto Sans", "Noto Sans KR", "Noto Sans JP", sans-serif; font-optical-sizing:auto; }
+button, input, textarea { font-family:inherit; }
+#app { padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 14px); }
+#top { position:absolute; top:calc(env(safe-area-inset-top) + 10px); right:18px; z-index:5; height:auto; }
+#top .sp { display:none; }
+#chint { position:absolute; left:18px; right:18px; top:calc(env(safe-area-inset-top) + 66px); z-index:5; }
+
+#stage { display:grid; flex:1; min-height:0; gap:12px 0;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"left" "lyrics" "panel"; padding-top:58px; }
+#left { display:contents; }
+#left > * { grid-area:left; }
+#lyricsWrap { grid-area:lyrics; }
+#panel { grid-area:panel; }
+#left { }
+#meta { grid-area:left; }
+#ytBox { grid-area:left; }
+#coverWrap { grid-area:left; }
+/* mobile: cover + title in a row */
+#stage { grid-template-columns:84px minmax(0,1fr); grid-template-areas:"cover meta" "lyrics lyrics" "panel panel"; gap:10px 14px; }
+#coverWrap { grid-area:cover; width:84px; height:84px; filter:none; }
+#meta { grid-area:meta; align-self:center; }
+#ytBox { grid-area:cover; }
+body.yt #stage { grid-template-columns:minmax(0,1fr); grid-template-areas:"cover" "meta" "lyrics" "panel"; }
+body.yt #ytBox { max-width:none; min-height:0; }
+body.yt #coverWrap { display:none; }
+#cover { position:absolute; inset:9px; width:auto; height:auto; background:transparent; }
+#cover img { border-radius:0; }
+#coverWrap { position:relative; }
+#title { font-size:20px; font-weight:750; letter-spacing:-.015em; }
+#artist { font-size:15px; font-weight:500; opacity:.7; }
+
+#panel { width:min(100%, 420px); margin:0 auto; padding:0 10px; height:64px; border-radius:32px; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+#ctrls { margin:0; gap:4px; justify-content:center; width:100%; }
+#bShuf, #bRep, #vol, #tCur, #tRem { display:none; }
+#panel .ib { width:52px; height:52px; border-radius:50%; background:transparent; }
+#bPlay { width:56px; height:56px; } #bPlay svg { width:30px; height:30px; }
+#prog { position:absolute; left:26px; right:26px; bottom:0; height:14px; display:block; opacity:1; }
+#bar { height:14px; align-items:flex-end; width:100%; }
+#track { height:2.5px; border-radius:2px; margin-bottom:6px; }
+#panel .ib.on, #panel .ib:active { background:var(--chip); }
+
+#lyricsWrap { -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 10%, #000 84%, transparent 100%); mask-image:linear-gradient(to bottom, transparent 0, #000 10%, #000 84%, transparent 100%); }
+.line { transform:none; opacity:.3; font-weight:760; font-size:clamp(30px, 8.4vw, 46px); line-height:1.08; letter-spacing:-.025em; margin:0 0 .6em; }
+.line.active { opacity:1; transform:none; }
+.r { font-weight:550; font-style:normal; letter-spacing:0; }
+
+@media (min-width:860px) and (min-height:520px) {
+  #app { padding:4vh 4vw; }
+  #top { top:4vh; right:4vw; }
+  #stage { padding-top:0; grid-template-columns:minmax(300px, 34vw) minmax(0,1fr); column-gap:6vw; row-gap:0;
+    grid-template-rows:1fr auto auto auto 1fr;
+    grid-template-areas:". lyrics" "cover lyrics" "meta lyrics" "panel lyrics" ". lyrics"; }
+  #coverWrap { width:100%; height:auto; aspect-ratio:1; max-height:46vh; max-width:46vh; }
+  #cover { inset:14px; }
+  #ytBox { grid-area:cover; max-width:100%; }
+  body.yt #stage { grid-template-columns:minmax(300px, 34vw) minmax(0,1fr); grid-template-areas:". lyrics" "cover lyrics" "meta lyrics" "panel lyrics" ". lyrics"; }
+  #meta { margin:18px 0 18px 4px; align-self:start; }
+  #title { font-size:28px; } #artist { font-size:18px; }
+  #panel { width:100%; max-width:min(34vw, 46vh); min-width:280px; margin:0; }
+  #lyricsWrap { margin:-4vh 0; padding:0; }
+  .line { font-size:clamp(34px, 4.6vw, 72px); }
+}
+.btn, .seg button, #search, #ytKey, .card textarea, .res { font-family:inherit; }
+.card { border-radius:30px; }
 </style>
 </head>
 <body>
@@ -167,22 +236,21 @@ body.nogl .overlay { background:rgba(8,8,14,.45); -webkit-backdrop-filter:blur(8
   <div id="stage">
     <div id="left">
       <div id="ytBox" data-squircle="12"><div id="ytFrame"></div></div>
-      <div id="coverWrap"><div id="cover" data-squircle="15%"><img id="coverImg" alt=""></div></div>
-      <div id="meta"><h1 id="title">Nothing playing</h1><p id="artist">Open settings to connect</p></div>
+      <div id="coverWrap"><div id="cover" data-squircle="12%"><img id="coverImg" alt=""></div></div>
+      <div id="meta"><h1 id="title">Title</h1><p id="artist">artist</p></div>
+    </div>
+    <div id="panel" class="glass">
+      <div id="ctrls">
+        <button class="ib" id="bShuf" title="Shuffle"><svg class="s" viewBox="0 0 24 24"><path d="M4 7h3.5c5 0 4.5 10 9.5 10H20M4 17h3.5c1.6 0 2.7-.8 3.6-2M13 9.2c.9-1.4 2.2-2.2 4-2.2H20M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/></svg></button>
+        <button class="ib" id="bPrev" title="Previous"><svg class="f" viewBox="0 0 24 24" style="transform:scaleX(-1)"><path d="M5 6.2v11.6a.9.9 0 0 0 1.4.75l8.4-5.8a.9.9 0 0 0 0-1.5L6.4 5.45A.9.9 0 0 0 5 6.2z"/><rect x="16.5" y="5" width="2.6" height="14" rx="1.1"/></svg></button>
+        <button class="ib" id="bPlay" title="Play / pause"><svg class="f" viewBox="0 0 24 24" id="icoPlay"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
+        <button class="ib" id="bNext" title="Next"><svg class="f" viewBox="0 0 24 24"><path d="M5 6.2v11.6a.9.9 0 0 0 1.4.75l8.4-5.8a.9.9 0 0 0 0-1.5L6.4 5.45A.9.9 0 0 0 5 6.2z"/><rect x="16.5" y="5" width="2.6" height="14" rx="1.1"/></svg></button>
+        <button class="ib" id="bRep" title="Repeat"><svg class="s" viewBox="0 0 24 24"><path d="M5 11V9.5A2.5 2.5 0 0 1 7.5 7H19M16.5 4.5L19 7l-2.5 2.5M19 13v1.5a2.5 2.5 0 0 1-2.5 2.5H5M7.5 14.5L5 17l2.5 2.5"/></svg></button>
+      </div>
+      <div id="prog"><span id="tCur">0:00</span><div id="bar"><div id="track"><div id="fill"></div></div></div><span id="tRem">-0:00</span></div>
+      <input id="vol" type="range" min="0" max="1" step="0.01" value="1">
     </div>
     <div id="lyricsWrap"><div id="lyrics"></div><div id="lyStatus"></div></div>
-  </div>
-
-  <div id="panel" class="glass">
-    <div id="prog"><span id="tCur">0:00</span><div id="bar"><div id="track"><div id="fill"></div></div></div><span id="tRem">-0:00</span></div>
-    <div id="ctrls">
-      <button class="ib" id="bShuf" title="Shuffle"><svg class="s" viewBox="0 0 24 24"><path d="M4 7h3.5c5 0 4.5 10 9.5 10H20M4 17h3.5c1.6 0 2.7-.8 3.6-2M13 9.2c.9-1.4 2.2-2.2 4-2.2H20M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/></svg></button>
-      <button class="ib" id="bPrev" title="Previous"><svg class="f" viewBox="0 0 24 24" style="transform:scaleX(-1)"><path d="M5 6.2v11.6a.9.9 0 0 0 1.4.75l8.4-5.8a.9.9 0 0 0 0-1.5L6.4 5.45A.9.9 0 0 0 5 6.2z"/><rect x="16.5" y="5" width="2.6" height="14" rx="1.1"/></svg></button>
-      <button class="ib" id="bPlay" title="Play / pause"><svg class="f" viewBox="0 0 24 24" id="icoPlay"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
-      <button class="ib" id="bNext" title="Next"><svg class="f" viewBox="0 0 24 24"><path d="M5 6.2v11.6a.9.9 0 0 0 1.4.75l8.4-5.8a.9.9 0 0 0 0-1.5L6.4 5.45A.9.9 0 0 0 5 6.2z"/><rect x="16.5" y="5" width="2.6" height="14" rx="1.1"/></svg></button>
-      <button class="ib" id="bRep" title="Repeat"><svg class="s" viewBox="0 0 24 24"><path d="M5 11V9.5A2.5 2.5 0 0 1 7.5 7H19M16.5 4.5L19 7l-2.5 2.5M19 13v1.5a2.5 2.5 0 0 1-2.5 2.5H5M7.5 14.5L5 17l2.5 2.5"/></svg></button>
-    </div>
-    <div style="display:flex;justify-content:center;margin-top:6px"><input id="vol" type="range" min="0" max="1" step="0.01" value="1"></div>
   </div>
 </div>
 
@@ -800,8 +868,8 @@ void main(){
     float edge=pow(1.0-t,4.0);
     float s1=pow(max(dot(nrm,normalize(vec2(-0.55,-0.85))),0.0),2.5)*edge;
     float s2=pow(max(dot(nrm,normalize(vec2(0.55,0.85))),0.0),2.5)*edge*0.45;
-    float rim=smoothstep(-1.6,0.0,d)*0.28;
-    lens+=s1*0.9+s2+rim;
+    vec2 L=normalize(vec2(-0.6,-0.8)); float rim=smoothstep(-1.3,0.0,d)*(0.10+0.55*pow(max(dot(nrm,L),0.0),1.4)+0.30*pow(max(dot(nrm,-L),0.0),1.4));
+    lens+=s1*0.55+s2*0.6+rim;
     col=mix(col,lens,smoothstep(0.7,-0.7,d));
   }
   col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+uTime)*43758.5453)-0.5)/255.0;
@@ -848,7 +916,10 @@ function glassList() {
   const out = [], light = document.body.classList.contains('lightbg');
   const add = (el, o) => { const r = el.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return; const hw = r.width / 2, hh = r.height / 2;
     out.push({ rect: [r.left + hw, r.top + hh, hw, hh], a: [Math.min(o.rad, hw, hh), o.n, o.bevel, o.bw], b: [o.tintA, o.frost, o.shadow, 0], tint: o.tint }); };
-  if (!document.querySelector('.overlay.open')) add($('#panel'), { rad: 24, n: 3.2, bevel: 20, bw: 16, tintA: 0.10, frost: 2.5, shadow: 0.25, tint: light ? [0, 0, 0] : [1, 1, 1] });
+  if (!document.querySelector('.overlay.open')) {
+    const cw = $('#coverWrap'); if (cw && cw.offsetParent) { const r = cw.getBoundingClientRect(); const m = Math.min(r.width, r.height); add(cw, { rad: m * 0.2, n: 3.6, bevel: Math.min(36, m * .2), bw: Math.min(36, m * .22), tintA: 0.07, frost: 0.0, shadow: 0.30, tint: [1, 1, 1] }); }
+    const pn = $('#panel'), pr = pn.getBoundingClientRect(); add(pn, { rad: pr.height / 2, n: 2.0, bevel: 22, bw: Math.min(26, pr.height * .42), tintA: 0.10, frost: 3.0, shadow: 0.22, tint: light ? [0, 0, 0] : [1, 1, 1] });
+  }
   ['#sheet', '#searchSheet'].forEach(id => { const ov = $(id); if (ov.classList.contains('open')) add(ov.querySelector('.card'), { rad: 26, n: 3.2, bevel: 24, bw: 20, tintA: 0.42, frost: 6, shadow: 0.35, tint: [0.05, 0.05, 0.09] }); });
   return out.slice(0, 3);
 }
@@ -1145,7 +1216,7 @@ function updateLyrics(t, dt) {
   if (i !== S.idx) {
     S.idx = i;
     lines.forEach((ln, k) => { const d = k - i; const el = ln.el; el.classList.toggle('active', d === 0);
-      el.style.setProperty('--bl', (d === 0 ? 0 : Math.min(2.4, Math.abs(d) * 0.55 + (d < 0 ? 0.4 : 0))).toFixed(2) + 'px');
+      el.style.setProperty('--bl', (d === 0 ? 0 : Math.min(1.3, Math.abs(d) * 0.3)).toFixed(2) + 'px');
       if (d !== 0) ln.toks.forEach(tk => { tk.el.style.setProperty('--p', 1); tk.el.classList.remove('cur'); }); });
     if (S.activeInner) S.activeInner.style.transform = '';
     S.activeInner = i >= 0 ? lines[i].inner : null;
@@ -1240,7 +1311,7 @@ function frame(now) {
   else document.body.style.background = 'linear-gradient(135deg,' + pal.map(c => 'rgb(' + c.map(v => Math.round(v * 255)).join(',') + ')').join(',') + ')';
 
   // theme (dark text on bright covers)
-  themeAcc += dt; if (themeAcc > 0.5) { themeAcc = 0; const wt = [0.1, 0.2, 0.3, 0.25, 0.15]; const lum = pal.reduce((a, c, i) => a + lumOf(c) * wt[i], 0) * 0.95; const was = document.body.classList.contains('lightbg'); document.body.classList.toggle('lightbg', lum > (was ? 0.4 : 0.46)); }
+  themeAcc += dt; if (themeAcc > 0.5) { themeAcc = 0; const wt = [0.1, 0.2, 0.3, 0.25, 0.15]; const lum = pal.reduce((a, c, i) => a + lumOf(c) * wt[i], 0) * 0.95; const was = document.body.classList.contains('lightbg'); document.body.classList.toggle('lightbg', lum > (was ? 0.55 : 0.62)); }
 
   if (p) updateLyrics(p.time, dt);
   updatePanel(p);

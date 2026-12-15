@@ -334,6 +334,11 @@ body.nogl .card { background:rgba(28,28,40,.72); }
     <button data-mode="mic">Microphone</button><button data-mode="synth" id="segSynth" style="display:none">Demo synth</button><button data-mode="calm">Calm</button>
   </div>
   <p class="note" id="beatNote"></p>
+  <section id="secScreen" hidden>
+    <h3>Live colours from your screen</h3>
+    <button class="btn ghost" id="bScreen">Live colours from my screen (colorsync.py)</button>
+    <p class="note" id="scrNote">Desktop only. Run the small helper script <b>colorsync.py</b> on your computer; it takes a 16×16 screenshot once a second and this page matches the colours to it.</p>
+  </section>
   <h3>Lyrics</h3>
   <label><input type="checkbox" id="chkPron" checked> Show pronunciation</label>
   <div class="row" style="margin-top:12px"><span>Timing</span><input type="range" id="offs" min="-1500" max="1500" step="50" value="0"><span id="offsV" style="width:64px;text-align:right">0 ms</span></div>
@@ -1322,7 +1327,7 @@ async function onTrack(item) {
   if (tok !== S.artTok) return;
   if (shown) requestAnimationFrame(() => img.classList.add('in'));
   if (!pc && item.colors && item.colors.length) pc = item.colors;
-  if (pc) palT = finishPalette(pc);
+  if (pc && !Screen.on) palT = finishPalette(pc);
 }
 
 function icoPlaying(p) {
@@ -1346,6 +1351,27 @@ function setBeatUI() {
   const notes = { mic: 'Listens through the microphone while the music plays out loud (speakers). A web page can’t read Apple Music or YouTube audio directly. On iPhone the mic may lower or pause the audio.', synth: 'Analysing the demo’s own built-in synth beat.', calm: 'Slow, smooth colour flow without beat reaction.' };
   $('#beatNote').textContent = Beat.err || notes[m];
 }
+
+
+/* live colours from the colorsync.py helper (a tiny 16x16 screenshot, once a second) ---- */
+const Screen = {
+  on: false, timer: 0, fails: 0, url: 'http://127.0.0.1:8765/colors',
+  async poll() {
+    try {
+      const r = await fetch(this.url, { cache: 'no-store' }); const j = await r.json();
+      const px = new Uint8ClampedArray(j.pixels.length / 3 * 4);
+      for (let i = 0, o = 0; i < j.pixels.length; i += 3, o += 4) { px[o] = j.pixels[i]; px[o + 1] = j.pixels[i + 1]; px[o + 2] = j.pixels[i + 2]; px[o + 3] = 255; }
+      const pc = paletteFromPixels(px); if (pc) palT = finishPalette(pc);
+      this.fails = 0; $('#scrNote').textContent = 'Live: following your screen (' + j.w + '×' + j.h + ' → 16×16).';
+    } catch (e) {
+      if (++this.fails === 3) $('#scrNote').textContent = 'Can’t reach the helper. Is colorsync.py running on this computer? (Safari blocks this; use Chrome, Edge or Firefox.)';
+    }
+  },
+  start() { this.on = true; this.fails = 0; document.body.classList.add('scr'); $('#bScreen').textContent = 'Stop live colours'; $('#scrNote').textContent = 'Connecting to colorsync.py…'; this.poll(); this.timer = setInterval(() => this.poll(), 1000); },
+  stop() { clearInterval(this.timer); this.on = false; document.body.classList.remove('scr'); $('#bScreen').textContent = 'Live colours from my screen (colorsync.py)'; $('#scrNote').textContent = 'Stopped. Cover-art colours are used again.'; }
+};
+if (!/iPhone|iPad|Android/i.test(navigator.userAgent)) $('#secScreen').hidden = false;
+$('#bScreen').onclick = () => Screen.on ? Screen.stop() : Screen.start();
 
 /* =====================================================================
    7. MAIN LOOP
@@ -1489,7 +1515,7 @@ openOv('#sheet');
 let lastBeatT = performance.now();
 setInterval(() => { const n = performance.now(), d = Math.min(0.05, (n - lastBeatT) / 1000); lastBeatT = n; const pl = S.player; Beat.update(d, !!(pl && pl.playing)); }, 20);
 requestAnimationFrame(frame);
-window.SL = { romanHangul, romanKana, romanCyr, romanGreek, tokenize, Beat, S, paletteFromPixels, get pal() { return pal; } };
+window.SL = { Screen, romanHangul, romanKana, romanCyr, romanGreek, tokenize, Beat, S, paletteFromPixels, get pal() { return pal; } };
 })();
 </script>
 </body>
